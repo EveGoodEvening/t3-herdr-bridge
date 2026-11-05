@@ -47,6 +47,8 @@ node bin/t3-herdr.js open THREAD_ID --space SPACE_ID --tab TAB_ID
 
 `open` 返回 Core `address`。默认 space 标签为 `t3-bridge`，tab/name 由 environment/thread 的哈希确定。相同 `(environmentId, threadId)` 已有 live 镜像时复用，不创建第二个终端。Core 的终端名称唯一约束也阻止并发创建两个同名镜像；并发输家可能收到名称冲突，重试 open 即可获取已创建的终端。
 
+更新查看器源码后，已运行的 Node 镜像不会热重载；`open` 仍会复用旧进程。需仅关闭旧**查看器**再重新 `open`，无需重启或中断 T3 agent。
+
 herdr GUI 的终端接纳依据是 `herdr.space` / `herdr.tab` 标签。源码支持自动创建未知 ID 对应的 space/tab；GUI 必须连接到**这个 Core**，旧版 herdr TUI 不是同一集成面。查看实际标签可用 `hc get ADDRESS --json`；查看终端内容可用 `hc read ADDRESS`，或 `hc attach --observe ADDRESS`。
 
 查看器快捷键：↑/↓ 单行、PgUp/PgDn 翻页、Home 开头、End 或 g 回到实时底部、q 或 Ctrl+C 关闭查看器。普通字符不转发；发送提示词、回复审批或中断运行请回到 T3。
@@ -99,9 +101,15 @@ node bin/t3-herdr.js view THREAD_ID \
 
 显示的是文本终端视图，不是 T3 原生工具卡片、HTML、图像或审批交互。消息正文、工具输入、服务端随订阅提供的输出、子任务进展会显示；T3 在快照/事件中省略的工具输出明确标注并提示回 T3 查看，本项目不额外拉取全部大段工具 stdout。附件不下载。未知条目展示类型/标题，不执行内容。
 
+TTY 会为 `user_message`、`assistant_message`、`reasoning` 呈现有限 Markdown：标题、强调、行内代码、列表（含简单嵌套/非 1 起始编号）、引用、可见链接目标与 fenced code。工具/命令/diff/未知类型保持字面文本；HTML、表格等不支持的结构保留原文，不执行或下载内容。没有语法高亮、图片或可点击终端链接。
+
+代码按 grapheme 硬换行，保留空格、空行和原始 Unicode（沿用 CR→LF、tab→4 空格的安全处理）；正文优先在空白处换行。流式内容按当前完整消息替换渲染，未闭合 fence 可显示已有代码，不影响下一条目。窄屏先移除装饰 gutter；单个 grapheme 超过整个内容宽度时用可逆 ASCII `\\u{hex}` 表示，放宽后恢复原字符。TTY 中未配对的 UTF-16 surrogate 始终在宽度计算前以同样的可逆转义显示，避免 UTF-8 替换字符造成溢出；有效 Unicode 配对/grapheme、plain transcript 与状态 OSC 的处理不变。1–4 行会压缩 chrome，内容仍可滚动，不静默截断正文。
+
+滚动选择保存条目/逻辑行/grapheme 偏移；无关消息更新和反复 resize 不重捕获包装行起点。选中内容被任意重写时使用最近存活行/偏移，条目移除时限制到剩余历史，不承诺任意编辑的精确源码位置映射。缓存只保留当前条目版本和一个宽度；超大或病态 Markdown 的解析 CPU 上界未保证。
+
 使用未压缩、非 bounded 的协议 2 快照，不向服务端宣告 compact IDs、body 去重或帧拆分能力。大线程启动时需要加载服务器提供的完整投影，内存与历史规模相关。只读滚动是查看器内存中的历史；不把 MCP `afterPosition` 误用为事件游标。
 
-非 TTY 的持续 `view` 输出 OSC 状态和一行一个完整 JSON view，不是纯 JSONL；脚本一次性读取优先用 `view --once`。状态只是镜像，连接失败不能解释为 agent 已完成。
+非 TTY 的持续 `view` 输出 OSC 状态和一行一个完整 JSON view，不是纯 JSONL；脚本一次性读取优先用 `view --once`。两者 transcript 均保留清理过的原始 Markdown，不加入样式。状态只是镜像，连接失败不能解释为 agent 已完成。
 
 ## 验证
 
@@ -109,8 +117,10 @@ node bin/t3-herdr.js view THREAD_ID \
 npm test
 ```
 
-7 个行为回归覆盖：原地消息替换与重放去重、回退快照、空重放同步、后台工作与审批优先级、provider 切换、终端注入防护、滚动锚点、WebSocket 实际断连重订阅和授权拒绝。
+行为回归覆盖消息替换/重放/快照、后台工作/审批、provider 切换、WebSocket 断连/授权，以及 Markdown/literal 分流、代码空白与 Unicode、解析后注入防护、流式 fence、反复 reflow 的持久滚动锚点、极小终端与非 TTY 原文。
 
 开发时还实际运行了本机 T3 → Core PTY 的镜像，检查了 Core 识别的 working/done 状态、实时工具更新、重复 open 复用、q 只结束查看器；通过临时本机 WebSocket 代理断开真实 T3 连接，确认重连从 sequence 7879 追赶至 7883，并继续接收 live event。临时 smoke 代理和凭证已清理。未启动或直接操作桌面 herdr GUI，因此 GUI 自动接纳仅有标签和上游源码依据，没有声称完成 GUI 视觉验收。
+
+本轮渲染实现还通过新建的 owned Core PTY 检查 80/40/20 列、1/2 列 × 1–4 行、实际 resize、消息替换、历史滚动、10→15→10 单正文行锚点、注入后的 working 状态，以及独立新建的真实只读 subscriber。168,803 字节长消息初次渲染观测为约 179 ms，无正文截断；这不是病态输入性能保证。详见 [实现证据](docs/goals/readable-session-rendering-implementation.md)。没有桌面 GUI 视觉验收。
 
 相关协议：[T3 订阅](https://github.com/pingdotgg/t3code/blob/67eebaca23f8f7bc46e8817434087fc9c5acf8e3/apps/server/src/ws.ts)、[Core OSC 状态](https://github.com/herdrdev/herdr-core/blob/c6b316f87c33e6f2ab1a1ceea3e3461e2b6bb61a/crates/herdr-core/src/status.rs)、[GUI 接纳逻辑](https://github.com/herdrdev/herdr-app/blob/e77f112ac2ea136b84fe510efa42d41163bfd776/src/window.rs)。

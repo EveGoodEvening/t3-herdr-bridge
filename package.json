@@ -15,8 +15,8 @@
     "start": "node bin/t3-herdr.js"
   },
   "dependencies": {
-    "string-width": "^8.1.0",
-    "wrap-ansi": "^9.0.2"
+    "marked": "^18.1.3",
+    "string-width": "^8.1.0"
   },
   "devDependencies": {
     "ws": "^8.22.1"

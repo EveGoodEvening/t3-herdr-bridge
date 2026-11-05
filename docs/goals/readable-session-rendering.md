@@ -21,24 +21,31 @@
 
 ## Work items
 - W1 research; AC 1–4; done: [persisted research](readable-session-rendering-research.md), baseline 7/7 tests, reproduced Unicode/resize issues, and real owned Core PTY smoke establish constraints.
-- W2 impl; AC 1–4; active: implement reviewed terminal presentation, documentation, and runtime/regression evidence.
-- W3 review; AC 1–5; todo: independent whole-change review and any corrective rounds.
+- W2 impl; AC 1–4; done: [implementation evidence](readable-session-rendering-implementation.md) records 17/17 tests, owned Core PTY streaming/resize/injection/compact-size proof, separate real read-only subscriber, raw `--once`, long-item timing, and cleanup. Coordinator independently ran npm test 17/17 and renderer/terminal parse checks. Independent cleanliness review remains W3.
+- W3 review; AC 1–5; active: round 1 R1/R2 corrected and verified in W6; independent whole-change round 2 now reviews original scope plus corrections.
 - W4 review; AC 4–5; todo: coordinator final gates and acceptance accounting.
 - W5 review; AC 1–4; done: [revised plan review](readable-session-rendering-plan-review-2.md) APPROVED @7ea69cc; initial P2 fully addressed by D3.
+- W6 fix; AC 1–4; done: [corrective evidence](readable-session-rendering-fix-1.md), failing-before/passing-after regressions, 20/20 full suite, UTF-8 wire-width checks, actual Core nested structures/surrogate-heavy metadata/body, 74 bounded rows over seven resize frames, and escape repaint scrolling. Coordinator full suite 20/20 and all listed parse checks passed; final cleanliness remains W3.
 
 ## Decision log
 - D1: No existing goal tracker or plan found in root/docs listing; `docs/future-interaction.md` is a separate future interaction document, not this rendering goal. Create this single tracker. Baseline clean at `3834102`; no pre-existing changes to protect. Choose terminal readability within current `open`, not a new GUI or write RPC, because the request concerns the existing viewer.
 - D2: Choose Marked token API over a hand-written grammar, markdown-it, or marked-terminal. [Research](readable-session-rendering-research.md) establishes API fit, no transitive runtime packages, post-decode sanitization requirement, and current wrapping defects. Keep code/tool text literal and plain output unchanged. Accept nearest-survivor anchoring only for arbitrary selected-content rewrites; unchanged selected content must remain anchored. Use reversible escapes for physically unrenderable graphemes at exceptional widths. These clarify AC 2 without weakening it. Because layout, safety, and viewport are coupled, obtain independent PLAN-REVIEW despite a single implementation slice.
 - D3 (Replan; supersedes D2's incomplete anchor recipe only): [PLAN-REVIEW P2](readable-session-rendering-plan-review.md) shows recapturing wrapped-row starts permits cumulative drift. Plan diff: persistent anchor through automatic relayout, explicit repeated-width-cycle position regression. W2 keeps the same scope with this requirement; no work item is dropped or superseded. Owned code: none exists to remove, rewrite, or revert; retain research and plan artifacts as evidence. Other plan sections unchanged and approved by first review; re-review the changed viewport requirement before implementation.
+- D4: Accept both independent round-1 findings as in-scope Fix, not Replan: they violate existing nesting and bounded-layout AC rather than contradict the design. No discarded findings. Keep the current implementation and correct prefix composition and TTY ill-formed Unicode handling; no AC/work item removed or weakened. Known behavioral defects mean no code checkpoint commit until corrected.
 
 ## Findings and open questions
-- F1: Numeric entities may decode to controls; Fix, planned: sanitize final token text before fixed styles (W2).
-- F2: Current wrapper splits graphemes/normalizes code and bottom-offset reflow drifts; Fix, planned: unified grapheme layout and content anchoring (W2).
-- F3: PLAN-REVIEW P2 cumulative reflow drift; Replan, closed: D3 approved in revised plan review @7ea69cc; implementation regression remains required in W2.
+- F1: Numeric entities may decode to controls; Fix, implemented and verified: final token sanitization plus formatted-path injection regression (17/17 full suite); independent review pending W3.
+- F2: Current wrapper splits graphemes/normalizes code and bottom-offset reflow drifts; Fix, implemented and verified: grapheme layout, persistent content anchor, repeated resize regressions and actual Core screens; independent review pending W3.
+- F3: PLAN-REVIEW P2 cumulative reflow drift; Replan, closed: D3 approved @7ea69cc; position regression and independent 40-transition smoke in review round 1 verify closure.
 - No user decision needed. Desktop GUI font/color appearance remains outside terminal smoke evidence; final report must state this limit.
+- F4 / R1: First nested block prefix overwritten; Fix, corrected and verified in W6: ordered start 5/quote/code plus wrapping retained; pending independent closure in W3 round 2.
+- F5 / R2: Unpaired-surrogate UTF-8 width mismatch; Fix, corrected and verified in W6: reversible TTY-only escapes before width measurement, valid pairs preserved, UTF-8 regression and actual Core frames; pending independent closure in W3 round 2. Plain/status unchanged.
 
 ## Iteration log
 - I1: Choose focused delegated research before implementation; reject speculative renderer/dependency selection. Renderer constraints or broad interface changes would trigger a larger reviewed plan.
 - I2: Choose independent PLAN-REVIEW of evidence-backed bounded design; reject immediate implementation because safety/layout are coupled. A feasibility or scope defect will revise the plan before code.
 - I3: Choose narrow REPLAN and independent re-review of persistent anchor requirement; reject row-start recapture. No code exists to unwind; implementation remains gated until approval.
 - I4: Revised PLAN-REVIEW approved; choose one implementation worker for coupled renderer/viewport slice, then coordinator gates and a different whole-change reviewer. No broader framework or GUI work.
+- I5: Implementation and coordinator gates green (17/17, renderer/terminal parse checks); choose independent whole-change review before declaring clean/committing code. Review includes untracked render module/tests, safety, code fidelity, layout, docs, and acceptance accounting. Actual Core screen evidence is linked, not treated as desktop GUI proof.
+- I6: Independent review reproduced two P2 defects (nested first-block structure and UTF-8 surrogate width mismatch), while validating code fidelity, injection safety, persistent anchoring, and fallbacks. Choose bounded corrective worker plus independent whole-change re-review; reject cosmetic expansions and premature acceptance.
+- I7: Corrective implementation/runtime evidence and coordinator gates green (20/20, eight source/test parse checks). Commit implemented green checkpoint with review still explicitly pending; choose independent round-2 whole-change review, not self-certification.
