@@ -15,16 +15,16 @@
 5. Independent whole-change review converges with no unresolved Fix/Replan/Ask findings.
 
 ## Plan
-- Rendering slice — firm; unreviewed: use Marked tokens, fixed bridge-owned styles, conversational type allowlist, and grapheme-aware cell layout; tool/diff/unknown items remain literal. Follow [research](readable-session-rendering-research.md) sections “Proposed bounded design” and “Precise acceptance boundaries to record before implementation”.
-- Viewport/layout — firm; unreviewed: keep persistent `(item ID, logical-line identity, grapheme offset)` viewport state; capture/rebase on user scroll or selected-content rewrite/removal only, never replace the offset with a containing wrapped-row start during automatic paints/reflow/unrelated updates. Preserve unchanged selection through repeated width cycles (10 → 15 → 10 with one body row) and updates below it. Arbitrary rewrites use nearest surviving line/offset. Compact chrome at 1–4 rows; oversized indivisible glyphs use reversible ASCII escapes only at impossible widths, recovering after widening.
-- Verification — firm; unreviewed: targeted behavioral regression tests, real owned Core PTY fixture and read-only live subscriber smoke, full npm test, source parse checks, independent whole-change review. Plain/non-TTY output, model, transport, launcher, and CLI remain unchanged. No rich tables, syntax highlighting, GUI, hot reload, media, write RPCs, or network link actions.
+- Rendering slice — firm; reviewed @7ea69cc: use Marked tokens, fixed bridge-owned styles, conversational type allowlist, and grapheme-aware cell layout; tool/diff/unknown items remain literal. Follow [research](readable-session-rendering-research.md) sections “Proposed bounded design” and “Precise acceptance boundaries to record before implementation”.
+- Viewport/layout — firm; reviewed @7ea69cc: keep persistent `(item ID, logical-line identity, grapheme offset)` viewport state; capture/rebase on user scroll or selected-content rewrite/removal only, never replace the offset with a containing wrapped-row start during automatic paints/reflow/unrelated updates. Preserve unchanged selection through repeated width cycles (10 → 15 → 10 with one body row) and updates below it. Arbitrary rewrites use nearest surviving line/offset. Compact chrome at 1–4 rows; oversized indivisible glyphs use reversible ASCII escapes only at impossible widths, recovering after widening.
+- Verification — firm; reviewed @7ea69cc: targeted behavioral regression tests, real owned Core PTY fixture and read-only live subscriber smoke, full npm test, source parse checks, independent whole-change review. Plain/non-TTY output, model, transport, launcher, and CLI remain unchanged. No rich tables, syntax highlighting, GUI, hot reload, media, write RPCs, or network link actions.
 
 ## Work items
 - W1 research; AC 1–4; done: [persisted research](readable-session-rendering-research.md), baseline 7/7 tests, reproduced Unicode/resize issues, and real owned Core PTY smoke establish constraints.
-- W2 impl; AC 1–4; todo: implement chosen terminal presentation, documentation, and runtime/regression evidence after plan review.
+- W2 impl; AC 1–4; active: implement reviewed terminal presentation, documentation, and runtime/regression evidence.
 - W3 review; AC 1–5; todo: independent whole-change review and any corrective rounds.
 - W4 review; AC 4–5; todo: coordinator final gates and acceptance accounting.
-- W5 review; AC 1–4; active: independent review of firm plan and research before implementation.
+- W5 review; AC 1–4; done: [revised plan review](readable-session-rendering-plan-review-2.md) APPROVED @7ea69cc; initial P2 fully addressed by D3.
 
 ## Decision log
 - D1: No existing goal tracker or plan found in root/docs listing; `docs/future-interaction.md` is a separate future interaction document, not this rendering goal. Create this single tracker. Baseline clean at `3834102`; no pre-existing changes to protect. Choose terminal readability within current `open`, not a new GUI or write RPC, because the request concerns the existing viewer.
@@ -34,10 +34,11 @@
 ## Findings and open questions
 - F1: Numeric entities may decode to controls; Fix, planned: sanitize final token text before fixed styles (W2).
 - F2: Current wrapper splits graphemes/normalizes code and bottom-offset reflow drifts; Fix, planned: unified grapheme layout and content anchoring (W2).
-- F3: PLAN-REVIEW P2 cumulative reflow drift; Replan, addressed in D3; pending independent revised-plan approval.
+- F3: PLAN-REVIEW P2 cumulative reflow drift; Replan, closed: D3 approved in revised plan review @7ea69cc; implementation regression remains required in W2.
 - No user decision needed. Desktop GUI font/color appearance remains outside terminal smoke evidence; final report must state this limit.
 
 ## Iteration log
 - I1: Choose focused delegated research before implementation; reject speculative renderer/dependency selection. Renderer constraints or broad interface changes would trigger a larger reviewed plan.
 - I2: Choose independent PLAN-REVIEW of evidence-backed bounded design; reject immediate implementation because safety/layout are coupled. A feasibility or scope defect will revise the plan before code.
 - I3: Choose narrow REPLAN and independent re-review of persistent anchor requirement; reject row-start recapture. No code exists to unwind; implementation remains gated until approval.
+- I4: Revised PLAN-REVIEW approved; choose one implementation worker for coupled renderer/viewport slice, then coordinator gates and a different whole-change reviewer. No broader framework or GUI work.
