@@ -16,7 +16,7 @@
 
 ## Plan
 - Rendering slice — firm; unreviewed: use Marked tokens, fixed bridge-owned styles, conversational type allowlist, and grapheme-aware cell layout; tool/diff/unknown items remain literal. Follow [research](readable-session-rendering-research.md) sections “Proposed bounded design” and “Precise acceptance boundaries to record before implementation”.
-- Viewport/layout — firm; unreviewed: preserve unchanged selected logical content across resize and changes below it; arbitrary rewrites within selected content use nearest surviving line/offset. Compact chrome at 1–4 rows; oversized indivisible glyphs use reversible ASCII escapes only at impossible widths, recovering normally after widening.
+- Viewport/layout — firm; unreviewed: keep persistent `(item ID, logical-line identity, grapheme offset)` viewport state; capture/rebase on user scroll or selected-content rewrite/removal only, never replace the offset with a containing wrapped-row start during automatic paints/reflow/unrelated updates. Preserve unchanged selection through repeated width cycles (10 → 15 → 10 with one body row) and updates below it. Arbitrary rewrites use nearest surviving line/offset. Compact chrome at 1–4 rows; oversized indivisible glyphs use reversible ASCII escapes only at impossible widths, recovering after widening.
 - Verification — firm; unreviewed: targeted behavioral regression tests, real owned Core PTY fixture and read-only live subscriber smoke, full npm test, source parse checks, independent whole-change review. Plain/non-TTY output, model, transport, launcher, and CLI remain unchanged. No rich tables, syntax highlighting, GUI, hot reload, media, write RPCs, or network link actions.
 
 ## Work items
@@ -29,12 +29,15 @@
 ## Decision log
 - D1: No existing goal tracker or plan found in root/docs listing; `docs/future-interaction.md` is a separate future interaction document, not this rendering goal. Create this single tracker. Baseline clean at `3834102`; no pre-existing changes to protect. Choose terminal readability within current `open`, not a new GUI or write RPC, because the request concerns the existing viewer.
 - D2: Choose Marked token API over a hand-written grammar, markdown-it, or marked-terminal. [Research](readable-session-rendering-research.md) establishes API fit, no transitive runtime packages, post-decode sanitization requirement, and current wrapping defects. Keep code/tool text literal and plain output unchanged. Accept nearest-survivor anchoring only for arbitrary selected-content rewrites; unchanged selected content must remain anchored. Use reversible escapes for physically unrenderable graphemes at exceptional widths. These clarify AC 2 without weakening it. Because layout, safety, and viewport are coupled, obtain independent PLAN-REVIEW despite a single implementation slice.
+- D3 (Replan; supersedes D2's incomplete anchor recipe only): [PLAN-REVIEW P2](readable-session-rendering-plan-review.md) shows recapturing wrapped-row starts permits cumulative drift. Plan diff: persistent anchor through automatic relayout, explicit repeated-width-cycle position regression. W2 keeps the same scope with this requirement; no work item is dropped or superseded. Owned code: none exists to remove, rewrite, or revert; retain research and plan artifacts as evidence. Other plan sections unchanged and approved by first review; re-review the changed viewport requirement before implementation.
 
 ## Findings and open questions
 - F1: Numeric entities may decode to controls; Fix, planned: sanitize final token text before fixed styles (W2).
 - F2: Current wrapper splits graphemes/normalizes code and bottom-offset reflow drifts; Fix, planned: unified grapheme layout and content anchoring (W2).
+- F3: PLAN-REVIEW P2 cumulative reflow drift; Replan, addressed in D3; pending independent revised-plan approval.
 - No user decision needed. Desktop GUI font/color appearance remains outside terminal smoke evidence; final report must state this limit.
 
 ## Iteration log
 - I1: Choose focused delegated research before implementation; reject speculative renderer/dependency selection. Renderer constraints or broad interface changes would trigger a larger reviewed plan.
 - I2: Choose independent PLAN-REVIEW of evidence-backed bounded design; reject immediate implementation because safety/layout are coupled. A feasibility or scope defect will revise the plan before code.
+- I3: Choose narrow REPLAN and independent re-review of persistent anchor requirement; reject row-start recapture. No code exists to unwind; implementation remains gated until approval.
