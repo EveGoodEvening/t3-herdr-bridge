@@ -15,21 +15,26 @@
 5. Independent whole-change review converges with no unresolved Fix/Replan/Ask findings.
 
 ## Plan
-- Scope discovery — firm; unreviewed: inspect existing renderer and artifacts, persist recommendation and evidence before deciding implementation shape.
-- Rendering slice — tentative; unreviewed: prefer a bounded terminal-only improvement, preserving subscriber architecture; exact design awaits discovery. Single-slice proportionality exemption is expected but not yet asserted.
-- Verification — firm; unreviewed: terminal runtime smoke, existing full gates, independent review; no real-agent restart or interruption.
+- Rendering slice — firm; unreviewed: use Marked tokens, fixed bridge-owned styles, conversational type allowlist, and grapheme-aware cell layout; tool/diff/unknown items remain literal. Follow [research](readable-session-rendering-research.md) sections “Proposed bounded design” and “Precise acceptance boundaries to record before implementation”.
+- Viewport/layout — firm; unreviewed: preserve unchanged selected logical content across resize and changes below it; arbitrary rewrites within selected content use nearest surviving line/offset. Compact chrome at 1–4 rows; oversized indivisible glyphs use reversible ASCII escapes only at impossible widths, recovering normally after widening.
+- Verification — firm; unreviewed: targeted behavioral regression tests, real owned Core PTY fixture and read-only live subscriber smoke, full npm test, source parse checks, independent whole-change review. Plain/non-TTY output, model, transport, launcher, and CLI remain unchanged. No rich tables, syntax highlighting, GUI, hot reload, media, write RPCs, or network link actions.
 
 ## Work items
-- W1 research; AC 1–4; active: discover renderer constraints and recommend a bounded implementation, persist findings.
-- W2 impl; AC 1–4; todo: implement chosen terminal presentation, documentation, and runtime/regression evidence.
+- W1 research; AC 1–4; done: [persisted research](readable-session-rendering-research.md), baseline 7/7 tests, reproduced Unicode/resize issues, and real owned Core PTY smoke establish constraints.
+- W2 impl; AC 1–4; todo: implement chosen terminal presentation, documentation, and runtime/regression evidence after plan review.
 - W3 review; AC 1–5; todo: independent whole-change review and any corrective rounds.
 - W4 review; AC 4–5; todo: coordinator final gates and acceptance accounting.
+- W5 review; AC 1–4; active: independent review of firm plan and research before implementation.
 
 ## Decision log
 - D1: No existing goal tracker or plan found in root/docs listing; `docs/future-interaction.md` is a separate future interaction document, not this rendering goal. Create this single tracker. Baseline clean at `3834102`; no pre-existing changes to protect. Choose terminal readability within current `open`, not a new GUI or write RPC, because the request concerns the existing viewer.
+- D2: Choose Marked token API over a hand-written grammar, markdown-it, or marked-terminal. [Research](readable-session-rendering-research.md) establishes API fit, no transitive runtime packages, post-decode sanitization requirement, and current wrapping defects. Keep code/tool text literal and plain output unchanged. Accept nearest-survivor anchoring only for arbitrary selected-content rewrites; unchanged selected content must remain anchored. Use reversible escapes for physically unrenderable graphemes at exceptional widths. These clarify AC 2 without weakening it. Because layout, safety, and viewport are coupled, obtain independent PLAN-REVIEW despite a single implementation slice.
 
 ## Findings and open questions
-- Rendering implementation and available gates: awaiting W1; no user decision currently needed.
+- F1: Numeric entities may decode to controls; Fix, planned: sanitize final token text before fixed styles (W2).
+- F2: Current wrapper splits graphemes/normalizes code and bottom-offset reflow drifts; Fix, planned: unified grapheme layout and content anchoring (W2).
+- No user decision needed. Desktop GUI font/color appearance remains outside terminal smoke evidence; final report must state this limit.
 
 ## Iteration log
 - I1: Choose focused delegated research before implementation; reject speculative renderer/dependency selection. Renderer constraints or broad interface changes would trigger a larger reviewed plan.
+- I2: Choose independent PLAN-REVIEW of evidence-backed bounded design; reject immediate implementation because safety/layout are coupled. A feasibility or scope defect will revise the plan before code.
